@@ -14,10 +14,10 @@ def get_notes(db: Session = Depends(get_db), current_user: models.User = Depends
 @router.get("/notes/{note_id}", response_model=schemas.NoteResponse)
 def get_note(note_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     note = db.query(models.Note).filter(models.Note.id == note_id).first()
-    if note.owner_id != current_user.id:
-        raise HTTPException(status_code=403, detail="You can't view your own note")
     if not note:
         raise HTTPException(status_code=404, detail="Note not found")
+    if note.owner_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can't view your own note")
     return note
 
 @router.post("/notes", response_model=schemas.NoteResponse)
@@ -26,11 +26,11 @@ def create_note(note: schemas.NoteCreate, db: Session = Depends(get_db), current
         category = db.query(models.Category).filter(models.Category.id == note.category_id).first()
         if not category:
             raise HTTPException(status_code=404, detail="Category not found")
-        new_note = models.Note(title=note.title, category_id=note.category_id, owner_id=current_user.id)
-        db.add(new_note)
-        db.commit()
-        db.refresh(new_note)
-        return new_note
+    new_note = models.Note(title=note.title, category_id=note.category_id, owner_id=current_user.id)
+    db.add(new_note)
+    db.commit()
+    db.refresh(new_note)
+    return new_note
 
 @router.patch("/notes/{note_id}", response_model=schemas.NoteResponse)
 def update_note(note_id: int, note_update: schemas.NoteUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
@@ -48,11 +48,11 @@ def update_note(note_id: int, note_update: schemas.NoteUpdate, db: Session = Dep
         if not category:
             raise HTTPException(status_code=404, detail="Category not found")
 
-        for key, value in update_data.items():
-            setattr(note, key, value)
-        db.commit()
-        db.refresh(note)
-        return note
+    for key, value in update_data.items():
+        setattr(note, key, value)
+    db.commit()
+    db.refresh(note)
+    return note
 
 @router.delete("/notes/{note_id}", status_code=204)
 def delete_note(note_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
